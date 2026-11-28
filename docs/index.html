@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="kk" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>СӨЖ-2 & СӨЖ-3 Емтихан Дайындығы (Java + Docker)</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-badge">180 СҰРАҚ</span>
+        <div>
+          <h1>СӨЖ-2 &amp; СӨЖ-3 Емтихан Тренажері</h1>
+          <p class="subtitle">Java (1–11 тарау) · Docker (1–10 тарау) · Қазақша жауаптар мен түсіндірмелер</p>
+        </div>
+      </div>
+
+      <nav class="nav-tabs">
+        <button class="tab-btn active" data-mode="bank">📚 Сұрақтар банкі</button>
+        <button class="tab-btn" data-mode="exam">🎯 Емтихан билеті (100 ұпай)</button>
+        <button class="tab-btn" data-mode="cheatsheet">⚡ Шпаргалка</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <div class="progress-pill" id="overallProgress" title="Меңгерілген сұрақтар">
+          <span id="progressCount">0 / 180</span>
+          <div class="mini-bar"><div class="mini-bar-fill" id="progressBarFill"></div></div>
+        </div>
+        <button class="icon-btn" id="themeToggle" title="Тақырыпты ауыстыру">🌙</button>
+      </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="workspace" id="bankView">
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <div class="filters-box">
+          <input type="text" id="searchInput" class="search-input" placeholder="Іздеу (мыс: J04-К-01, Dockerfile, HashSet)..." />
+
+          <div class="filter-row">
+            <select id="filterSozh">
+              <option value="all">Барлық бөлім</option>
+              <option value="СӨЖ-2">СӨЖ-2 (81 сұрақ)</option>
+              <option value="СӨЖ-3">СӨЖ-3 (99 сұрақ)</option>
+            </select>
+            <select id="filterSubject">
+              <option value="all">Барлық пән</option>
+              <option value="Java">Java</option>
+              <option value="Docker">Docker</option>
+            </select>
+          </div>
+
+          <div class="filter-row">
+            <select id="filterLevel">
+              <option value="all">Барлық деңгей</option>
+              <option value="К">К — Когнитивтік (24)</option>
+              <option value="Ф">Ф — Функционалдық (32)</option>
+              <option value="С">С — Жүйелік (44)</option>
+            </select>
+            <select id="filterStatus">
+              <option value="all">Барлық күй</option>
+              <option value="unseen">Өтілмеген</option>
+              <option value="mastered">✅ Меңгерілген</option>
+              <option value="review">🔁 Қайталау</option>
+              <option value="fav">⭐ Таңдаулы</option>
+            </select>
+          </div>
+
+          <select id="filterChapter" class="full-select">
+            <option value="all">Барлық тарау</option>
+          </select>
+
+          <div class="sidebar-meta">
+            <span id="filteredCount">180 сұрақ</span>
+            <button class="link-btn" id="resetFilters">Сүзгіні тазалау</button>
+          </div>
+        </div>
+
+        <div class="question-list" id="questionList"></div>
+      </aside>
+
+      <!-- Detail Pane -->
+      <main class="content-pane" id="questionDetail">
+        <div class="empty-state">Сол жақтан сұрақты таңдаңыз</div>
+      </main>
+    </div>
+
+    <!-- Exam Mode View -->
+    <section class="exam-view hidden" id="examView">
+      <div class="exam-controls card">
+        <div>
+          <h2>🎯 Емтихан симуляторы (100 ұпайлық билет)</h2>
+          <p class="muted">Билет 3 деңгейден тұрады: Когнитивтік (24) + Функционалдық (32) + Жүйелік (44)</p>
+        </div>
+        <div class="exam-options">
+          <select id="examSozh">
+            <option value="all">СӨЖ-2 + СӨЖ-3 (Бәрі)</option>
+            <option value="СӨЖ-2">Тек СӨЖ-2</option>
+            <option value="СӨЖ-3">Тек СӨЖ-3</option>
+          </select>
+          <select id="examSubject">
+            <option value="all">Java + Docker</option>
+            <option value="Java">Тек Java</option>
+            <option value="Docker">Тек Docker</option>
+          </select>
+          <button class="btn primary" id="generateTicketBtn">🎲 Жаңа билет құру</button>
+          <div class="timer-badge" id="examTimer">00:00</div>
+        </div>
+      </div>
+      <div id="examTicketContainer" class="exam-ticket-container"></div>
+    </section>
+
+    <!-- Cheatsheet View -->
+    <section class="cheatsheet-view hidden" id="cheatsheetView">
+      <div id="cheatsheetContent" class="cheatsheet-grid"></div>
+    </section>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
+
