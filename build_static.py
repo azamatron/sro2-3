@@ -3,6 +3,7 @@ GitHub Pages, Cloudflare Pages немесе Netlify Drop арқылы тегін
 
 from __future__ import annotations
 
+import hashlib
 import json
 import shutil
 from pathlib import Path
@@ -12,6 +13,10 @@ from data import get_all_questions, get_cheatsheet
 
 BASE_DIR = Path(__file__).resolve().parent
 DOCS_DIR = BASE_DIR / "docs"
+
+
+def file_hash(path: Path) -> str:
+    return hashlib.sha1(path.read_bytes()).hexdigest()[:8]
 
 
 def main() -> None:
@@ -28,16 +33,26 @@ def main() -> None:
     with open(DOCS_DIR / "data.json", "w", encoding="utf-8") as f:
         json.dump(bundle, f, ensure_ascii=False)
 
-    html = (BASE_DIR / "templates" / "index.html").read_text(encoding="utf-8")
-    html = html.replace("{{ url_for('static', filename='style.css') }}", "./style.css")
-    html = html.replace("{{ url_for('static', filename='app.js') }}", "./app.js")
-    (DOCS_DIR / "index.html").write_text(html, encoding="utf-8")
+    css_src = BASE_DIR / "static" / "style.css"
+    js_src = BASE_DIR / "static" / "app.js"
+    css_v = file_hash(css_src)
+    js_v = file_hash(js_src)
 
-    shutil.copyfile(BASE_DIR / "static" / "style.css", DOCS_DIR / "style.css")
-    shutil.copyfile(BASE_DIR / "static" / "app.js", DOCS_DIR / "app.js")
-    print(f"Статикалық нұсқа сәтті жиналды: {DOCS_DIR} ({len(questions)} сұрақ)")
+    shutil.copyfile(css_src, DOCS_DIR / "style.css")
+    shutil.copyfile(js_src, DOCS_DIR / "app.js")
+
+    html = (BASE_DIR / "templates" / "index.html").read_text(encoding="utf-8")
+    html = html.replace(
+        "{{ url_for('static', filename='style.css') }}?v={{ asset_v | default('3') }}",
+        f"./style.css?v={css_v}",
+    )
+    html = html.replace(
+        "{{ url_for('static', filename='app.js') }}?v={{ asset_v | default('3') }}",
+        f"./app.js?v={js_v}",
+    )
+    (DOCS_DIR / "index.html").write_text(html, encoding="utf-8")
+    print(f"Статикалық нұсқа сәтті жиналды: {DOCS_DIR} ({len(questions)} сұрақ, css={css_v}, js={js_v})")
 
 
 if __name__ == "__main__":
     main()
-

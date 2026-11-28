@@ -3,78 +3,78 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>СӨЖ-2 & СӨЖ-3 Емтихан Дайындығы (Java + Docker)</title>
-  <link rel="stylesheet" href="./style.css" />
+  <title>ExamPrep · СӨЖ-2 & СӨЖ-3 (Java + Docker)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css?v=9d0b98cf" />
 </head>
 <body>
   <div class="app-shell">
-    <!-- Top Header -->
+    <!-- Top Application Bar -->
     <header class="topbar">
       <div class="brand">
-        <span class="brand-badge">180</span>
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        </div>
         <div class="brand-text">
-          <h1>СӨЖ-2 &amp; СӨЖ-3</h1>
-          <p class="subtitle">Java (1–11) · Docker (1–10) · Қазақша жауаптар</p>
+          <h1>СӨЖ 2–3 <span class="brand-tag">PRO</span></h1>
+          <p class="subtitle">Java 1–11 · Docker 1–10 · 180 тапсырма</p>
         </div>
       </div>
 
-      <nav class="nav-tabs desktop-only">
-        <button class="tab-btn active" data-mode="bank">📚 Сұрақтар банкі</button>
-        <button class="tab-btn" data-mode="exam">🎯 Емтихан билеті (100 ұпай)</button>
-        <button class="tab-btn" data-mode="cheatsheet">⚡ Шпаргалка</button>
+      <!-- Desktop Segmented Nav -->
+      <nav class="nav-segmented desktop-only" aria-label="Бөлімдер">
+        <button class="seg-btn active" data-mode="bank">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+          Дайындық
+        </button>
+        <button class="seg-btn" data-mode="exam">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+          Емтихан (100ұ)
+        </button>
+        <button class="seg-btn" data-mode="cheatsheet">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          Шпаргалка
+        </button>
       </nav>
 
       <div class="topbar-actions">
         <div class="progress-pill" id="overallProgress" title="Меңгерілген сұрақтар">
+          <span class="progress-dot"></span>
           <span id="progressCount">0 / 180</span>
           <div class="mini-bar"><div class="mini-bar-fill" id="progressBarFill"></div></div>
         </div>
-        <button class="icon-btn" id="themeToggle" title="Тақырыпты ауыстыру">🌙</button>
+        <button class="icon-btn" id="themeToggle" title="Тақырыпты ауыстыру" aria-label="Тақырыпты ауыстыру"></button>
       </div>
     </header>
 
-    <!-- Main Container -->
+    <!-- Workspace: Catalog + Question Canvas -->
     <div class="workspace" id="bankView">
-      <!-- Mobile Quick Question Pager -->
-      <div class="mobile-pager">
-        <button class="pager-btn" id="prevQuestionBtn" aria-label="Алдыңғы">◀ Алдыңғы</button>
-        <button class="pager-center" id="mobileOpenDrawerBtn">
-          <span id="mobileSelectedId">J01-К-01</span>
-          <span class="pager-index" id="mobileQuestionIndex">1 / 180</span>
-        </button>
-        <button class="pager-btn" id="nextQuestionBtn" aria-label="Келесі">Келесі ▶</button>
-      </div>
-
-      <!-- Sidebar / Mobile Slide-Up Sheet -->
-      <aside class="sidebar mobile-collapsed" id="sidebarPane">
-        <div class="sheet-header">
-          <div>
-            <strong>Сұрақтар банкі</strong>
-            <span class="muted" id="sheetCountBadge">180 сұрақ</span>
-          </div>
-          <button class="btn" id="closeDrawerBtn">✕ Жабу</button>
-        </div>
-
+      <!-- Left Catalog (Desktop Sidebar / Mobile Catalog Tab) -->
+      <aside class="sidebar mobile-hidden" id="catalogPane">
         <div class="filters-box">
-          <input type="text" id="searchInput" class="search-input" placeholder="Іздеу (мыс: J04-К-01, Dockerfile, HashSet)..." />
+          <div class="search-wrap">
+            <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="text" id="searchInput" class="search-input" placeholder="Код, тақырып не ID (J04-К-01)..." />
+          </div>
 
-          <!-- Quick Chips (great on mobile & desktop) -->
           <div class="quick-chips" id="quickChips">
             <button class="chip active" data-chip="all">Бәрі</button>
             <button class="chip" data-chip="Java">Java</button>
             <button class="chip" data-chip="Docker">Docker</button>
             <button class="chip" data-chip="СӨЖ-2">СӨЖ-2</button>
             <button class="chip" data-chip="СӨЖ-3">СӨЖ-3</button>
-            <button class="chip" data-chip="К">К (24ұ)</button>
-            <button class="chip" data-chip="Ф">Ф (32ұ)</button>
-            <button class="chip" data-chip="С">С (44ұ)</button>
+            <button class="chip" data-chip="К">К · 24ұ</button>
+            <button class="chip" data-chip="Ф">Ф · 32ұ</button>
+            <button class="chip" data-chip="С">С · 44ұ</button>
           </div>
 
           <div class="filter-row">
             <select id="filterSozh">
               <option value="all">Барлық бөлім</option>
-              <option value="СӨЖ-2">СӨЖ-2 (81 сұрақ)</option>
-              <option value="СӨЖ-3">СӨЖ-3 (99 сұрақ)</option>
+              <option value="СӨЖ-2">СӨЖ-2 (81)</option>
+              <option value="СӨЖ-3">СӨЖ-3 (99)</option>
             </select>
             <select id="filterSubject">
               <option value="all">Барлық пән</option>
@@ -86,16 +86,16 @@
           <div class="filter-row">
             <select id="filterLevel">
               <option value="all">Барлық деңгей</option>
-              <option value="К">К — Когнитивтік (24)</option>
-              <option value="Ф">Ф — Функционалдық (32)</option>
-              <option value="С">С — Жүйелік (44)</option>
+              <option value="К">К — Когнитивтік</option>
+              <option value="Ф">Ф — Функционалдық</option>
+              <option value="С">С — Жүйелік</option>
             </select>
             <select id="filterStatus">
               <option value="all">Барлық күй</option>
               <option value="unseen">Өтілмеген</option>
-              <option value="mastered">✅ Меңгерілген</option>
-              <option value="review">🔁 Қайталау</option>
-              <option value="fav">⭐ Таңдаулы</option>
+              <option value="mastered">Меңгерілген</option>
+              <option value="review">Қайталау</option>
+              <option value="fav">Таңдаулы</option>
             </select>
           </div>
 
@@ -104,7 +104,7 @@
           </select>
 
           <div class="sidebar-meta">
-            <span id="filteredCount">180 сұрақ</span>
+            <span id="filteredCount">180 тапсырма</span>
             <button class="link-btn" id="resetFilters">Сүзгіні тазалау</button>
           </div>
         </div>
@@ -112,63 +112,87 @@
         <div class="question-list" id="questionList"></div>
       </aside>
 
-      <!-- Detail Pane -->
-      <main class="content-pane" id="questionDetail">
-        <div class="empty-state">Сол жақтан сұрақты таңдаңыз</div>
+      <!-- Main Question Canvas -->
+      <main class="content-pane" id="detailPane">
+        <!-- Mobile & Desktop Question Stepper -->
+        <div class="question-stepper">
+          <button class="stepper-btn" id="prevQuestionBtn" title="Алдыңғы (←)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m15 18-6-6 6-6"/></svg>
+            <span>Алдыңғы</span>
+          </button>
+          <button class="stepper-center" id="openCatalogBtn" title="Сұрақтар тізімін ашу">
+            <span id="currentQidLabel">J01-К-01</span>
+            <span class="stepper-count" id="currentQIndexLabel">1 / 180</span>
+          </button>
+          <button class="stepper-btn" id="nextQuestionBtn" title="Келесі (→)">
+            <span>Келесі</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+        </div>
+
+        <div class="canvas-inner" id="questionDetail"></div>
       </main>
     </div>
 
     <!-- Exam Mode View -->
     <section class="exam-view hidden" id="examView">
-      <div class="exam-controls card">
-        <div>
-          <h2>🎯 Емтихан билеті (100 ұпай)</h2>
-          <p class="muted">Когнитивтік (24) + Функционалдық (32) + Жүйелік (44)</p>
+      <div class="canvas-inner">
+        <div class="card exam-controls">
+          <div>
+            <h2>Емтихан билеті (100 ұпай)</h2>
+            <p class="muted">Билетте 3 тапсырма: Когнитивтік (24) + Функционалдық (32) + Жүйелік (44)</p>
+          </div>
+          <div class="exam-options">
+            <select id="examSozh">
+              <option value="all">СӨЖ-2 + СӨЖ-3 (Бәрі)</option>
+              <option value="СӨЖ-2">Тек СӨЖ-2</option>
+              <option value="СӨЖ-3">Тек СӨЖ-3</option>
+            </select>
+            <select id="examSubject">
+              <option value="all">Java + Docker</option>
+              <option value="Java">Тек Java</option>
+              <option value="Docker">Тек Docker</option>
+            </select>
+            <button class="btn primary" id="generateTicketBtn">Жаңа билет құру</button>
+            <div class="timer-badge" id="examTimer">00:00</div>
+          </div>
         </div>
-        <div class="exam-options">
-          <select id="examSozh">
-            <option value="all">СӨЖ-2 + СӨЖ-3 (Бәрі)</option>
-            <option value="СӨЖ-2">Тек СӨЖ-2</option>
-            <option value="СӨЖ-3">Тек СӨЖ-3</option>
-          </select>
-          <select id="examSubject">
-            <option value="all">Java + Docker</option>
-            <option value="Java">Тек Java</option>
-            <option value="Docker">Тек Docker</option>
-          </select>
-          <button class="btn primary" id="generateTicketBtn">🎲 Жаңа билет құру</button>
-          <div class="timer-badge" id="examTimer">00:00</div>
-        </div>
+        <div id="examTicketContainer"></div>
       </div>
-      <div id="examTicketContainer" class="exam-ticket-container"></div>
     </section>
 
     <!-- Cheatsheet View -->
     <section class="cheatsheet-view hidden" id="cheatsheetView">
-      <div id="cheatsheetContent" class="cheatsheet-grid"></div>
+      <div class="canvas-inner wide">
+        <div class="section-intro">
+          <h2>Негізгі ережелер шпаргалкасы</h2>
+          <p class="muted">Емтиханда жиі кездесетін Java және Docker ережелері мен қателік түрлері</p>
+        </div>
+        <div id="cheatsheetContent" class="cheatsheet-grid"></div>
+      </div>
     </section>
 
-    <!-- Mobile Fixed Bottom Navigation Bar -->
-    <nav class="mobile-bottom-nav" aria-label="Негізгі мәзір">
+    <!-- Mobile Fixed Bottom Navigation -->
+    <nav class="mobile-bottom-nav" aria-label="Мобильді мәзір">
       <button class="mnav-btn active" data-mnav="bank">
-        <span class="mnav-icon">📚</span>
-        <span class="mnav-label">Сұрақ</span>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+        <span>Дайындық</span>
       </button>
-      <button class="mnav-btn" data-mnav="drawer">
-        <span class="mnav-icon">🔍</span>
-        <span class="mnav-label">Тізім</span>
+      <button class="mnav-btn" data-mnav="catalog">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        <span>Каталог</span>
       </button>
       <button class="mnav-btn" data-mnav="exam">
-        <span class="mnav-icon">🎯</span>
-        <span class="mnav-label">Билет</span>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+        <span>Билет</span>
       </button>
       <button class="mnav-btn" data-mnav="cheatsheet">
-        <span class="mnav-icon">⚡</span>
-        <span class="mnav-label">Ереже</span>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        <span>Ережелер</span>
       </button>
     </nav>
   </div>
 
-  <script src="./app.js"></script>
+  <script src="./app.js?v=556737a1"></script>
 </body>
 </html>
