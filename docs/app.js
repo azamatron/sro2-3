@@ -102,6 +102,23 @@ function bindEvents() {
   });
 
   document.getElementById("generateTicketBtn").addEventListener("click", generateExamTicket);
+
+  const sidebar = document.getElementById("sidebarPane");
+  const toggleBtn = document.getElementById("mobileToggleSidebar");
+  if (toggleBtn && sidebar) {
+    toggleBtn.addEventListener("click", () => {
+      sidebar.classList.toggle("mobile-collapsed");
+    });
+  }
+  document.getElementById("prevQuestionBtn")?.addEventListener("click", () => stepQuestion(-1));
+  document.getElementById("nextQuestionBtn")?.addEventListener("click", () => stepQuestion(1));
+}
+
+function stepQuestion(delta) {
+  if (state.filtered.length === 0) return;
+  const idx = state.filtered.findIndex(q => q.id === state.selectedId);
+  const nextIdx = idx === -1 ? 0 : (idx + delta + state.filtered.length) % state.filtered.length;
+  selectQuestion(state.filtered[nextIdx].id);
 }
 
 function switchMode(mode) {
@@ -200,6 +217,12 @@ function renderQuestionList() {
 
 function selectQuestion(qid) {
   state.selectedId = qid;
+  const mobId = document.getElementById("mobileSelectedId");
+  if (mobId) mobId.textContent = qid;
+  const sidebar = document.getElementById("sidebarPane");
+  if (sidebar && window.innerWidth <= 920) {
+    sidebar.classList.add("mobile-collapsed");
+  }
   renderQuestionList();
   const q = state.questions.find(x => x.id === qid);
   const pane = document.getElementById("questionDetail");
@@ -207,6 +230,9 @@ function selectQuestion(qid) {
   pane.innerHTML = "";
   pane.appendChild(buildQuestionCard(q));
   pane.scrollTop = 0;
+  if (window.innerWidth <= 920) {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
 }
 
 function buildQuestionCard(q, inExam = false) {
@@ -389,21 +415,24 @@ function buildFunctionalSection(q) {
   const thHtml = headers.map(h => `<th>${escapeHtml(h)}</th>`).join("");
 
   const rowsHtml = (q.rows || []).map((r, rIdx) => {
-    const whereCell = q.has_where ? `<td><code>${escapeHtml(r.where || "")}</code></td>` : "";
+    const hCode = headers[q.has_where ? 2 : 1] || "Код";
+    const hCol0 = headers[q.has_where ? 3 : 2] || "Күй / Мәндер";
+    const hCol1 = headers[q.has_where ? 4 : 3] || "Шығыс / Нәтиже";
+    const whereCell = q.has_where ? `<td data-label="${escapeHtml(headers[1] || "Қайда")}"><code>${escapeHtml(r.where || "")}</code></td>` : "";
     const exp0 = (r.expected && r.expected[0]) || "";
     const exp1 = (r.expected && r.expected[1]) || "";
     const val0 = (state.userInputs[q.id] || {})[`f_${rIdx}_0`] || "";
     const val1 = (state.userInputs[q.id] || {})[`f_${rIdx}_1`] || "";
     return `
       <tr>
-        <td><strong>${r.num}</strong></td>
+        <td data-label="№"><strong>${r.num}</strong></td>
         ${whereCell}
-        <td><code>${escapeHtml(r.code)}</code></td>
-        <td>
+        <td data-label="${escapeHtml(hCode)}"><code>${escapeHtml(r.code)}</code></td>
+        <td data-label="${escapeHtml(hCol0)}">
           <textarea class="cell-input" data-inp="f_${rIdx}_0" placeholder="Жауабыңыз...">${escapeHtml(val0)}</textarea>
           ${isRevealed ? `<div class="model-answer">${escapeHtml(exp0)}</div>` : ""}
         </td>
-        <td>
+        <td data-label="${escapeHtml(hCol1)}">
           <textarea class="cell-input" data-inp="f_${rIdx}_1" placeholder="Жауабыңыз...">${escapeHtml(val1)}</textarea>
           ${isRevealed ? `<div class="model-answer">${escapeHtml(exp1)}</div>` : ""}
         </td>
@@ -476,16 +505,16 @@ function buildSystemSection(q) {
     const v2 = (state.userInputs[q.id] || {})[`s_${sIdx}_2`] || "";
     return `
     <tr>
-      <td><strong>${sc.num}</strong></td>
-      <td>
+      <td data-label="№"><strong>${sc.num}</strong></td>
+      <td data-label="Кіріс / Бастапқы шарт">
         <textarea class="cell-input" data-inp="s_${sIdx}_0" placeholder="Кіріс / Бастапқы шарт...">${escapeHtml(v0)}</textarea>
         ${isRevealed ? `<div class="model-answer">${escapeHtml(sc.input)}</div>` : ""}
       </td>
-      <td>
+      <td data-label="Күтілетін нәтиже">
         <textarea class="cell-input" data-inp="s_${sIdx}_1" placeholder="Күтілетін нәтиже...">${escapeHtml(v1)}</textarea>
         ${isRevealed ? `<div class="model-answer">${escapeHtml(sc.expected)}</div>` : ""}
       </td>
-      <td>
+      <td data-label="Тест нені тексереді">
         <textarea class="cell-input" data-inp="s_${sIdx}_2" placeholder="Нені тексереді...">${escapeHtml(v2)}</textarea>
         ${isRevealed ? `<div class="model-answer">${escapeHtml(sc.checks)}</div>` : ""}
       </td>

@@ -35,8 +35,17 @@
 
     <!-- Main Container -->
     <div class="workspace" id="bankView">
+      <!-- Mobile Bar -->
+      <div class="mobile-bar">
+        <button class="btn primary mobile-list-btn" id="mobileToggleSidebar">📋 Сұрақтар тізімі (<span id="mobileSelectedId">...</span>)</button>
+        <div class="mobile-nav-btns">
+          <button class="btn" id="prevQuestionBtn" title="Алдыңғы сұрақ">◀</button>
+          <button class="btn" id="nextQuestionBtn" title="Келесі сұрақ">▶</button>
+        </div>
+      </div>
+
       <!-- Sidebar -->
-      <aside class="sidebar">
+      <aside class="sidebar mobile-collapsed" id="sidebarPane">
         <div class="filters-box">
           <input type="text" id="searchInput" class="search-input" placeholder="Іздеу (мыс: J04-К-01, Dockerfile, HashSet)..." />
 
