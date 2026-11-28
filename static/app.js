@@ -98,20 +98,51 @@ function bindEvents() {
     document.getElementById("filterLevel").value = "all";
     document.getElementById("filterStatus").value = "all";
     document.getElementById("filterChapter").value = "all";
+    document.querySelectorAll("#quickChips .chip").forEach(c => c.classList.toggle("active", c.dataset.chip === "all"));
     applyFilters();
   });
 
   document.getElementById("generateTicketBtn").addEventListener("click", generateExamTicket);
 
   const sidebar = document.getElementById("sidebarPane");
-  const toggleBtn = document.getElementById("mobileToggleSidebar");
-  if (toggleBtn && sidebar) {
-    toggleBtn.addEventListener("click", () => {
-      sidebar.classList.toggle("mobile-collapsed");
-    });
-  }
+  const openDrawer = () => {
+    switchMode("bank");
+    sidebar?.classList.remove("mobile-collapsed");
+  };
+  const closeDrawer = () => {
+    sidebar?.classList.add("mobile-collapsed");
+  };
+
+  document.getElementById("mobileOpenDrawerBtn")?.addEventListener("click", openDrawer);
+  document.getElementById("closeDrawerBtn")?.addEventListener("click", closeDrawer);
   document.getElementById("prevQuestionBtn")?.addEventListener("click", () => stepQuestion(-1));
   document.getElementById("nextQuestionBtn")?.addEventListener("click", () => stepQuestion(1));
+
+  // Mobile bottom navigation
+  document.querySelectorAll(".mnav-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const target = btn.dataset.mnav;
+      if (target === "drawer") {
+        openDrawer();
+      } else {
+        closeDrawer();
+        switchMode(target);
+      }
+      document.querySelectorAll(".mnav-btn").forEach(b => b.classList.toggle("active", b === btn));
+    });
+  });
+
+  // Quick filter chips
+  document.querySelectorAll("#quickChips .chip").forEach(chip => {
+    chip.addEventListener("click", () => {
+      const val = chip.dataset.chip;
+      document.getElementById("filterSozh").value = (val === "СӨЖ-2" || val === "СӨЖ-3") ? val : "all";
+      document.getElementById("filterSubject").value = (val === "Java" || val === "Docker") ? val : "all";
+      document.getElementById("filterLevel").value = (val === "К" || val === "Ф" || val === "С") ? val : "all";
+      document.querySelectorAll("#quickChips .chip").forEach(c => c.classList.toggle("active", c === chip));
+      applyFilters();
+    });
+  });
 }
 
 function stepQuestion(delta) {
@@ -123,6 +154,7 @@ function stepQuestion(delta) {
 
 function switchMode(mode) {
   document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.mode === mode));
+  document.querySelectorAll(".mnav-btn").forEach(b => b.classList.toggle("active", b.dataset.mnav === mode));
   document.getElementById("bankView").classList.toggle("hidden", mode !== "bank");
   document.getElementById("examView").classList.toggle("hidden", mode !== "exam");
   document.getElementById("cheatsheetView").classList.toggle("hidden", mode !== "cheatsheet");
@@ -181,6 +213,8 @@ function applyFilters() {
   });
 
   document.getElementById("filteredCount").textContent = `${state.filtered.length} сұрақ`;
+  const sheetBadge = document.getElementById("sheetCountBadge");
+  if (sheetBadge) sheetBadge.textContent = `${state.filtered.length} сұрақ`;
   renderQuestionList();
 }
 
@@ -219,9 +253,15 @@ function selectQuestion(qid) {
   state.selectedId = qid;
   const mobId = document.getElementById("mobileSelectedId");
   if (mobId) mobId.textContent = qid;
+  const mobIdx = document.getElementById("mobileQuestionIndex");
+  if (mobIdx) {
+    const pos = state.filtered.findIndex(x => x.id === qid);
+    mobIdx.textContent = pos >= 0 ? `${pos + 1} / ${state.filtered.length}` : `${state.filtered.length}`;
+  }
   const sidebar = document.getElementById("sidebarPane");
   if (sidebar && window.innerWidth <= 920) {
     sidebar.classList.add("mobile-collapsed");
+    document.querySelectorAll(".mnav-btn").forEach(b => b.classList.toggle("active", b.dataset.mnav === "bank"));
   }
   renderQuestionList();
   const q = state.questions.find(x => x.id === qid);

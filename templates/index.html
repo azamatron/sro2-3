@@ -2,7 +2,7 @@
 <html lang="kk" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>СӨЖ-2 & СӨЖ-3 Емтихан Дайындығы (Java + Docker)</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
 </head>
@@ -11,14 +11,14 @@
     <!-- Top Header -->
     <header class="topbar">
       <div class="brand">
-        <span class="brand-badge">180 СҰРАҚ</span>
-        <div>
-          <h1>СӨЖ-2 &amp; СӨЖ-3 Емтихан Тренажері</h1>
-          <p class="subtitle">Java (1–11 тарау) · Docker (1–10 тарау) · Қазақша жауаптар мен түсіндірмелер</p>
+        <span class="brand-badge">180</span>
+        <div class="brand-text">
+          <h1>СӨЖ-2 &amp; СӨЖ-3</h1>
+          <p class="subtitle">Java (1–11) · Docker (1–10) · Қазақша жауаптар</p>
         </div>
       </div>
 
-      <nav class="nav-tabs">
+      <nav class="nav-tabs desktop-only">
         <button class="tab-btn active" data-mode="bank">📚 Сұрақтар банкі</button>
         <button class="tab-btn" data-mode="exam">🎯 Емтихан билеті (100 ұпай)</button>
         <button class="tab-btn" data-mode="cheatsheet">⚡ Шпаргалка</button>
@@ -35,19 +35,40 @@
 
     <!-- Main Container -->
     <div class="workspace" id="bankView">
-      <!-- Mobile Bar -->
-      <div class="mobile-bar">
-        <button class="btn primary mobile-list-btn" id="mobileToggleSidebar">📋 Сұрақтар тізімі (<span id="mobileSelectedId">...</span>)</button>
-        <div class="mobile-nav-btns">
-          <button class="btn" id="prevQuestionBtn" title="Алдыңғы сұрақ">◀</button>
-          <button class="btn" id="nextQuestionBtn" title="Келесі сұрақ">▶</button>
-        </div>
+      <!-- Mobile Quick Question Pager -->
+      <div class="mobile-pager">
+        <button class="pager-btn" id="prevQuestionBtn" aria-label="Алдыңғы">◀ Алдыңғы</button>
+        <button class="pager-center" id="mobileOpenDrawerBtn">
+          <span id="mobileSelectedId">J01-К-01</span>
+          <span class="pager-index" id="mobileQuestionIndex">1 / 180</span>
+        </button>
+        <button class="pager-btn" id="nextQuestionBtn" aria-label="Келесі">Келесі ▶</button>
       </div>
 
-      <!-- Sidebar -->
+      <!-- Sidebar / Mobile Slide-Up Sheet -->
       <aside class="sidebar mobile-collapsed" id="sidebarPane">
+        <div class="sheet-header">
+          <div>
+            <strong>Сұрақтар банкі</strong>
+            <span class="muted" id="sheetCountBadge">180 сұрақ</span>
+          </div>
+          <button class="btn" id="closeDrawerBtn">✕ Жабу</button>
+        </div>
+
         <div class="filters-box">
           <input type="text" id="searchInput" class="search-input" placeholder="Іздеу (мыс: J04-К-01, Dockerfile, HashSet)..." />
+
+          <!-- Quick Chips (great on mobile & desktop) -->
+          <div class="quick-chips" id="quickChips">
+            <button class="chip active" data-chip="all">Бәрі</button>
+            <button class="chip" data-chip="Java">Java</button>
+            <button class="chip" data-chip="Docker">Docker</button>
+            <button class="chip" data-chip="СӨЖ-2">СӨЖ-2</button>
+            <button class="chip" data-chip="СӨЖ-3">СӨЖ-3</button>
+            <button class="chip" data-chip="К">К (24ұ)</button>
+            <button class="chip" data-chip="Ф">Ф (32ұ)</button>
+            <button class="chip" data-chip="С">С (44ұ)</button>
+          </div>
 
           <div class="filter-row">
             <select id="filterSozh">
@@ -101,8 +122,8 @@
     <section class="exam-view hidden" id="examView">
       <div class="exam-controls card">
         <div>
-          <h2>🎯 Емтихан симуляторы (100 ұпайлық билет)</h2>
-          <p class="muted">Билет 3 деңгейден тұрады: Когнитивтік (24) + Функционалдық (32) + Жүйелік (44)</p>
+          <h2>🎯 Емтихан билеті (100 ұпай)</h2>
+          <p class="muted">Когнитивтік (24) + Функционалдық (32) + Жүйелік (44)</p>
         </div>
         <div class="exam-options">
           <select id="examSozh">
@@ -126,9 +147,28 @@
     <section class="cheatsheet-view hidden" id="cheatsheetView">
       <div id="cheatsheetContent" class="cheatsheet-grid"></div>
     </section>
+
+    <!-- Mobile Fixed Bottom Navigation Bar -->
+    <nav class="mobile-bottom-nav" aria-label="Негізгі мәзір">
+      <button class="mnav-btn active" data-mnav="bank">
+        <span class="mnav-icon">📚</span>
+        <span class="mnav-label">Сұрақ</span>
+      </button>
+      <button class="mnav-btn" data-mnav="drawer">
+        <span class="mnav-icon">🔍</span>
+        <span class="mnav-label">Тізім</span>
+      </button>
+      <button class="mnav-btn" data-mnav="exam">
+        <span class="mnav-icon">🎯</span>
+        <span class="mnav-label">Билет</span>
+      </button>
+      <button class="mnav-btn" data-mnav="cheatsheet">
+        <span class="mnav-icon">⚡</span>
+        <span class="mnav-label">Ереже</span>
+      </button>
+    </nav>
   </div>
 
   <script src="{{ url_for('static', filename='app.js') }}"></script>
 </body>
 </html>
-
